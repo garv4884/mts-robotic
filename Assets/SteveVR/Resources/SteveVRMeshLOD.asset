@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccdcbda7b2e43b84dba370833975e375, type: 3}
+  m_Name: SteveVRMeshLOD
+  m_EditorClassIdentifier: Assembly-CSharp::SteveVR.SteveVRMeshLOD
+  pairs:
+  - original: {fileID: -5876970361113471343, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 1c6f6c77a123af64dbfb888acd16bd3d, type: 2}
+  - original: {fileID: 7290972775212598326, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: 177792ccb72b5dd449314c510ecc0018, type: 2}
+  - original: {fileID: -8034437313094182587, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 8dbeb5bd89b5b0247a02a04451b98a54, type: 2}
+  - original: {fileID: 7450090299359706501, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: d98118a2e0d6e85498a523d620e416bc, type: 2}
+  - original: {fileID: 7450090299359706501, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: f5688f8f25fa0a242b15d5a18cd7115b, type: 2}
+  - original: {fileID: 3353088798082565898, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: c0d01a79b2bdc4e41a101ddd8e57c6be, type: 2}
+  - original: {fileID: 7638704587696484022, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 4fc3a7fd99fea8e4495957068fae3082, type: 2}
+  - original: {fileID: -5329646450510704163, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: bc013bfa485a54347b9346123e4578e5, type: 2}
+  - original: {fileID: 2875711361980330838, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: 5172df85d0ab33f4ea7ac38f55834a70, type: 2}
+  - original: {fileID: 4923978116120189916, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 5ac3c8992db44b147b0519732e9be71f, type: 2}
+  - original: {fileID: -6526486682804988751, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: a15c63b6a9f3a3c4d9e02fcd33f23630, type: 2}
+  - original: {fileID: 6688373563707880047, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: a768c170845dd7f44965e24c34144590, type: 2}
+  - original: {fileID: -8820964850102017635, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: 932d6cddff88bb140b30a4ae53ba1c76, type: 2}
+  - original: {fileID: 2227006966287920900, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: 8902202d5c3e7994ea28e745844b1c44, type: 2}
+  - original: {fileID: -4412569294290044465, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: f1e854b34d8941a4c8aacd703037a61a, type: 2}
+  - original: {fileID: 8280625420002700947, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 01ca5b2760726ad4194dd1dcca546b1c, type: 2}
+  - original: {fileID: 8280625420002700947, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: 71055228656ba1a4eb7f03991e44e618, type: 2}
+  - original: {fileID: 6435696045148854839, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 956d9b2b514622948a4e4334bb73a095, type: 2}
+  - original: {fileID: 5524190707013869269, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 76e324370dba5fa4e954a3b19bcec1a7, type: 2}
+  - original: {fileID: 6435696045148854839, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: bef971caa8ee62f4694d956f03e2d264, type: 2}
+  - original: {fileID: 8192272278637090441, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: 920c99cb41fd3cf4bbf8486aee7c8e86, type: 2}
+  - original: {fileID: -6387271130898580073, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: 68a8eebdeeb801648befb3ab083d131a, type: 2}
+  - original: {fileID: -8078441267051678182, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: c29b99ca728c0134da66bb3b38574e56, type: 2}
+  - original: {fileID: 3611108946343900355, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: 65ea91cd18fc9f7429e5f658a7f7ec51, type: 2}
+  - original: {fileID: 9190668597398082420, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 512e1d1c4e1869b419bd2d7a9219bd5d, type: 2}
+  - original: {fileID: -5136615024988392130, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 0fe5562bc92acab419cc23633ca37fc4, type: 2}
+  - original: {fileID: -8951158120237917743, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: 9846215f2e685d6429edb8e5d15a46d8, type: 2}
+  - original: {fileID: 948866909488587288, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 91df88cec99eb2248af57cd4e9067d67, type: 2}
+  - original: {fileID: 4161405252007334969, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: aa745973ea7704548a0752374cca1a9e, type: 2}
+  - original: {fileID: 7991976422897853599, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: b8e6a8a343126b445b4dc70d82ef69d4, type: 2}
+  - original: {fileID: 7535754375536113467, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: 0bce85c3c72ee1e45afe43f8003698ae, type: 2}
+  - original: {fileID: 7535754375536113467, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 15bf61515540c5642ae932821f53c2e6, type: 2}
+  - original: {fileID: -8950399810480197782, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 6124afc44aaa90b4b9b2e7e099ca7867, type: 2}
+  - original: {fileID: -3401960271050153654, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: a018539eaa6b06d4fb2bcddfc3547cf3, type: 2}
+  - original: {fileID: -5733663779736510294, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: b8937fdf36eabc44aa26b2576a718a1c, type: 2}
+  - original: {fileID: -5415069850187354032, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: e8d0f097927732c4aaf523d9e1600c0b, type: 2}
+  - original: {fileID: 1075217739665050233, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: cbd21b6c4280caf43a5550237dc92e34, type: 2}
+  - original: {fileID: -4435298863414052405, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: 6a19b35f0a8d37441879d3f58fb6e85d, type: 2}
+  - original: {fileID: -4746940934310199347, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: 0d3f7b5ec57fb024b9604f8929a7c7f9, type: 2}
+  - original: {fileID: 6356159710466252855, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 4247600bc6bd2ed4e869ff6b70d99a63, type: 2}
+  - original: {fileID: -2738021387332303711, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 858d677e7af82cf4580f342801d84920, type: 2}
+  - original: {fileID: 6356159710466252855, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: 49addfd18dc37914d96d8873201b9725, type: 2}
+  - original: {fileID: -6550822205363321758, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 23fdfa24a6c64dd478edc96d7cfd2c6a, type: 2}
+  - original: {fileID: 6741031911481575935, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: bf655dfa6776d3e4b8649cb38ed8d95d, type: 2}
+  - original: {fileID: -1146039082256286897, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 4cc5b4a16c59da246b6042584c5398d0, type: 2}
+  - original: {fileID: -6970754392510905636, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 0047ddc0cda5e93409fc86338e90dcdb, type: 2}
+  - original: {fileID: -7197756699140888049, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 7f098135a2bb92e418561498f696d94f, type: 2}
+  - original: {fileID: -5464477872131795036, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 59c33179e9c835143aef725e583f5057, type: 2}
+  - original: {fileID: 5855732668794918248, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 2b631a52091e38145b73ef0e1df355eb, type: 2}
+  - original: {fileID: 6562540051117121387, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 1c40fb795f6d1234dafbe735d85d22d8, type: 2}
+  - original: {fileID: -1490432528776174271, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: cd3fad3a259c2484cb08a41593d4ad85, type: 2}
+  - original: {fileID: 2234325669909953053, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: a6698158baef69f4bada212bcc456b61, type: 2}
+  - original: {fileID: -7947829382822288268, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: 912745e68f0cdd44da3fc6ee15ec1740, type: 2}
+  - original: {fileID: -7947829382822288268, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 98edd7aaa49193143a8e858b3b4889ef, type: 2}
+  - original: {fileID: -897039530784972171, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: f11e73c6c122f184191c0b988bf37131, type: 2}
+  - original: {fileID: -5678974981893670322, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: b5ed533a71a7ca84681c15a6ffc4e8c4, type: 2}
+  - original: {fileID: -4791092627840294518, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 0044d0ed89da0ec42bbce34f08237bc2, type: 2}
+  - original: {fileID: -4275160393594431359, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: e433f16706bc04249962c52a7a1e4632, type: 2}
+  - original: {fileID: -1835987559857373178, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: cde5a852cf3b61c4daca53e8ca33cd2c, type: 2}
+  - original: {fileID: -4700644731603803417, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 3a879e14d1606464a9d60af0b2b3a35b, type: 2}
+  - original: {fileID: 6092548482564736395, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: f41937d792041cd47b0f0606275cd3e1, type: 2}
+  - original: {fileID: -4099474693910492767, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: 0e14cbda156546448bb0507a2caf94fa, type: 2}
+  - original: {fileID: 8164524662796031251, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: 1228ded4942d4144eb89322fa730adbb, type: 2}
+  - original: {fileID: -3995402987737821689, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: f62e29de343a5454e9fbaf41e56ac6f8, type: 2}
+  - original: {fileID: -7410750759123133490, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: ffca9857fcc5dd440bc5f7f68a840c19, type: 2}
+  - original: {fileID: 5587360754021192138, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 7859351eb000ff74caa4118b24253509, type: 2}
+  - original: {fileID: -7082935786714392867, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 9f30c0aad1dd6b644b3f92d43653d2bc, type: 2}
+  - original: {fileID: -8775672508708905079, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: cd7a5cbac99dc5248876376bd103152d, type: 2}
+  - original: {fileID: -4873490106324417388, guid: 81e0342314eac0e438b540a55c260888, type: 3}
+    quest: {fileID: 4300000, guid: 797a10c284ddf9d49b243c2185f78248, type: 2}
+  - original: {fileID: -4742210989448708218, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: 797a6ea0503587b489a95d3829dd45c3, type: 2}
+  - original: {fileID: -5636097364352997715, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 538b25f79b6b098408bb7c27e0e84c9c, type: 2}
+  - original: {fileID: -5272776434182015760, guid: eb062aa8dcb242345a28f351170ecdb3, type: 3}
+    quest: {fileID: 4300000, guid: 9376be434acece54abe02bfb7a5f288e, type: 2}
+  - original: {fileID: 6388547714338901586, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: dbb6248e86b749e41a7f0b10488a369a, type: 2}
+  - original: {fileID: -7053645686054015552, guid: 6347f95fb771ab349ac44716ab28bab0, type: 3}
+    quest: {fileID: 4300000, guid: bff322e164292434db9ccf4df1686559, type: 2}
+  - original: {fileID: -7053645686054015552, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: 0aa70dde41abd184a935ea10f0ccc0e8, type: 2}
+  - original: {fileID: 6388547714338901586, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: b839c5e669e07cb409a14912cabd7d0a, type: 2}
+  - original: {fileID: -7989535413875277915, guid: 22bd2e6fcf5af614aa9d5d0f99cf3f99, type: 3}
+    quest: {fileID: 4300000, guid: 087ac1da9103dc34fa6be750ed7e4af4, type: 2}

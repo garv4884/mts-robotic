@@ -1,0 +1,161 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8568067085465767709
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4628600522638138504}
+  - component: {fileID: 3331090204818625945}
+  - component: {fileID: 6079575307404298072}
+  - component: {fileID: 761649393455342400}
+  m_Layer: 0
+  m_Name: SteveRokokoTeleop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4628600522638138504
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8568067085465767709}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3331090204818625945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8568067085465767709}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c9f696cc734761479d764eb61d7700b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SteveRokoko.RokokoLiveReceiver
+  port: 14043
+  actorName: 
+  staleAfterSeconds: 0.3
+--- !u!114 &6079575307404298072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8568067085465767709}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a8917800373f5542be39c560f13f1c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SteveRokoko.SteveRokokoTeleop
+  mode: 0
+  receiver: {fileID: 3331090204818625945}
+  simulateWhenNoStream: 1
+  simulator:
+    moveSpeed: 0.12
+    fineMultiplier: 0.25
+    mouseRotateDegPerPixel: 0.25
+    mouseMoveMetresPerPixel: 0.0006
+    scrollGripStep: 0.12
+  viewCamera: {fileID: 0}
+  motionScale: 0.35
+  operatorHeadingDeg: 0
+  ik:
+    trackOrientation: 1
+    orientationWeight: 0.03
+    damping: 0.004
+    maxIterations: 20
+    positionTolerance: 0.00005
+    rotationToleranceDeg: 0.05
+    maxStepRadians: 0.25
+    maxStepMetres: 0.02
+  positionFilter:
+    minCutoff: 1.2
+    beta: 4
+    dCutoff: 1
+  rotationFilter:
+    minCutoff: 1.5
+    beta: 3
+    dCutoff: 1
+  maxHandJumpMetres: 0.12
+  homeOnActivate: 1
+  homeStandoff: 0.02
+  homeSpread: 0.1
+  homingSeconds: 1.2
+  graspOn: 0.8
+  graspOff: 0.6
+  leftCalibration:
+    openPinch: 0.085
+    closedPinch: 0.018
+    openCurl: 0.15
+    closedCurl: 0.75
+  rightCalibration:
+    openPinch: 0.085
+    closedPinch: 0.018
+    openCurl: 0.15
+    closedCurl: 0.75
+  closureFilter:
+    minCutoff: 3
+    beta: 0.5
+    dCutoff: 1
+  toggleTeleopKey: 282
+  cycleModeKey: 283
+  calibrateOpenKey: 284
+  calibratePinchKey: 285
+  homeKey: 286
+  toggleMarkersKey: 290
+  toggleHudKey: 291
+  clutchKey: 32
+  cycleLeftArmKey: 91
+  cycleRightArmKey: 93
+  swapArmsKey: 92
+  useRosClutchPedal: 1
+  externalClutch: 0
+  activeOnStart: 1
+  defaultLeftArm: 
+  defaultRightArm: 
+  showHud: 1
+  showTargetMarkers: 0
+  persistCalibration: 1
+--- !u!114 &761649393455342400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8568067085465767709}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79dec3f8c0e4fc7469fd21a91584bbd2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SteveRokoko.RokokoStreamEmulator
+  host: 127.0.0.1
+  port: 14043
+  sendRate: 60
+  useLZ4: 0
+  actorName: EmulatedActor
+  sendLeft: 1
+  sendRight: 1
+  animate: 1
+  leftWrist: {x: -0.18, y: 1.05, z: 0.35}
+  rightWrist: {x: 0.18, y: 1.05, z: 0.35}
+  leftEuler: {x: 0, y: 0, z: 0}
+  rightEuler: {x: 0, y: 0, z: 0}
+  leftPinch: 0
+  rightPinch: 0
+  leftFist: 0
+  rightFist: 0
+  motionAmplitude: 0.05

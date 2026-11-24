@@ -1,0 +1,61 @@
+# --- Unity generated ---
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+/.utmp/
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+
+# IDE / generated project files
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.pdb
+*.mdb
+*.opendb
+
+# Builds
+*.apk
+*.aab
+*.unitypackage
+
+# Too large / not needed to open the project
+/rosws.zip
+*.blend1
+/Assets/Tasks/OBJ_scenes_deprecated/
+/Assets/Tasks/OBJ_scenes_deprecated.meta
+/Unity-Robotics-Hub-main/
+
+# Research data kept out (from the original NEARLab .gitignore)
+Task_Data/*/*/
+/Assessment/Task_Data
+/Assessment/PlotSTLs
+/Assessment/Pre-Study
+/Assessment/subjects.csv
+/Notes/graphs.ipynb
+
+# Secrets
+*.keystore
+*.jks
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local clutter
+desktop.ini
+*.log
