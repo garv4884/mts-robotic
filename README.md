@@ -1,94 +1,69 @@
+# MTS-Robotic — STEVE-VR (Level 3 of MTS-VR)
 
-<p align="center"> 
-<a>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Notes/readme/banner_light.png">
-  <img alt="NEARLab" src="Notes/readme/banner_dark.png"> 
-</picture>
-</p>
-</p> 
-<p align="center"> 
-<a>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Notes/readme/logo_light.png">
-  <img alt="NEARLab" src="Notes/readme/logo_dark.png" width=> 
-</picture> 
-</a>
-</p>
+Standalone **Meta Quest 3** VR adaptation of **STEVE — Surgical Training Enhanced Virtual Environment**, the
+open-source da Vinci surgical-robot simulator developed by **NEARLab, Politecnico di Milano** (maintainer Alberto
+Rota, supervisor Prof. Elena De Momi) — original project: <https://github.com/alberto-rota/STEVE>
+(original README kept in [README_STEVE_ORIGINAL.md](README_STEVE_ORIGINAL.md)).
 
-<h2 align="center" >  Surgical Training Enhanced Virtual Environment </h2>
+It is Level 3 (robotic surgery) of **MTS-VR: Medical Training Simulation in Virtual Reality** — capstone project,
+Computer Science and Engineering Department, Thapar Institute of Engineering and Technology, 2026 (mentor
+Dr. Sachin Kansal). Main app: [garv4884/mts-vr](https://github.com/garv4884/mts-vr).
 
-A surgical training simulator integrated with the *daVinci* surgical system, developed at the Medical Robotics section of [NearLab](https://nearlab.polimi.it/), in the [Department of Electronics, Information and Bioengineering](https://www.deib.polimi.it/ita/home) at _Politecnico di Milano_.
+## What this fork adds to STEVE
+* **Standalone VR (OpenXR, Quest 3)** — the trainee stands in a virtual operating theatre on the robot's side,
+  with a floating stereo **3D endoscope screen**; a surgeon-console view is also available.
+* **Input** — Quest controllers (hand moves the arm, trigger closes the jaws, grip = clutch), Quest hand tracking,
+  or **Rokoko Smartgloves** (pinch closes the jaws) with wrist position from the **Coil Pro**, aligned using the
+  coil direction measured by MTS-VR's start-up calibration.
+* **Quest optimisation** — surgical anatomy simplified from 2.3 M to 0.7 M triangles (vertex clustering LODs).
+* **Session metrics and debrief** — time, targets, instrument travel per arm, clutch uses, grasps/drops,
+  collisions, tool clashes, tissue damage, hardest push; score 0–100.
+* **Hand-off with MTS-VR** — launched by deep link (`stevesim://start?...`), returns the result
+  (`oramavrmedical://steve-result?...`) and exits so every task is a clean start.
 
-#### Project Maintainer: *Alberto Rota*
-#### Project Supervisor: *Prof. Elena De Momi, PhD*
-***
-If you are looking for installation and usage instructions, go to 
-<a href="https://github.com/alberto-rota/STEVE/wiki/">this repo's Wiki</a>:   
+## Tasks in the build
+| Task | Type | Scene |
+|---|---|---|
+| Two-arm control | Skills drill | `Assets/Training1_LR.unity` |
+| Peg transfer | Skills drill | `Assets/Training3.unity` |
+| Robotic suturing | Procedure | `Assets/Suturing.unity` |
+| Thymectomy | Procedure | `Assets/Thymectomy.unity` |
+| Nephrectomy | Procedure | `Assets/Nephrectomy.unity` |
+| Liver resection | Procedure | `Assets/LiverResection.unity` |
 
-<p align="left"> 
-<a href="https://github.com/alberto-rota/STEVE/wiki/">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="Notes/readme/guide_button_white.png">
-  <img style="vertical-align:middle" alt="NEARLab" src="Notes/readme/guide_button_dark.png" width="200" > 
-</picture>
-</a> </p>
+The other original STEVE scenes are still in the project but not in the build.
 
-***
-*STEVE* is a simulated training environment for learning surgical robotic skills. It allows aspining robotic surgeons to develop key surgical skills in a safe and controlled environment, without the need for surgical phantoms or animal models. 
+## Requirements
+* Unity **6000.4.0f1** with Android build support; OpenXR; Vulkan (Gamma colour space)
+* Meta Quest 3 (developer mode) — package `com.oramavr.steve`, min API 32
+* [Git LFS](https://git-lfs.com/) — models (`.blend`, `.obj`, `.stl`, `.dae`), GIFs and PDFs are in LFS:
+  run `git lfs install` before cloning. Unity imports the `.blend` task models through Blender, so install Blender.
+* Optional: Rokoko Smartgloves + Coil Pro + Rokoko Studio streaming to UDP 14043
 
-*STEVE* communicates with the *daVinci* surgical system via the [dVRK](https://github.com/jhu-dvrk/sawIntuitiveResearchKit) package: a Unity application receives the motion commands from the MTMs of the teleoperation console and moves the joints of the virtual PSMs accordingly. Simulated surgical scenes and training scenarios feature several objects and tools, with which the surgeon can interact with.
+## Getting started
+1. `git lfs install` then `git clone https://github.com/garv4884/mts-robotic.git`
+2. Open in Unity 6000.4.0f1, build for Android, install on the Quest.
+3. Launch from the MTS-VR menu (Robotic · Level-3) — or open STEVE directly and pick a task/input on its VR panel.
+4. Editor testing without a headset: Play a task scene; MTS-VR's editor drops launch links in
+   `%TEMP%/OramaVR-SteveLink/`.
 
-![unity](Notes/readme/unity.png)
+## Team code in this repository
+| Path | Contents |
+|---|---|
+| `Assets/SteveVR` | VR rig and views, theatre builder, controller/hand/glove input, VR panel, task rules, Quest LODs, demo recorder |
+| `Assets/SteveLink` | Deep-link session, protocol (shared with MTS-VR), session metrics and score |
+| `Assets/SteveRokoko` | Rokoko live receiver, teleoperation (relative mapping, clutch, One-Euro filtering), PSM arm |
 
-### An Enhanced Training Experience
-Training surgical skills is a complex and time-consuming process. *STEVE* implements visuo-haptic assistance algorithms that provide guidance to the trainee during the execution of a task. 
-* **Visual Guidance** consists in the color-coding of the virtual instruments and object, which change hue depending on the correctness of the exectution
-* **Haptic Guidance** consists in providing a mechanical feedback force to the surgeon's hands and wrists, redirecting its motion towards targets or away from obstacles
+Everything else (robot model, task scenes, original desktop teleoperation, research notes and papers) is
+NEARLab's original STEVE.
 
+## Changes to the original repository setup
+NEARLab's `.gitignore` excluded `ProjectSettings`, `Packages`, `.meta` files and the task assets, so a clone
+could not be opened; it is kept as `.gitignore.nearlab-original` and replaced with a standard Unity one.
+Not included: `rosws.zip` (425 MB ROS workspace archive), Blender backup files, deprecated OBJ scenes and raw
+study data.
 
-#### The haptic feedback rationale
-The trainee sits at the teleoperation console of a *daVinci* surgical robot and manipulates the MTMs
-
-His motion will be replicated inside of the virtual surgical environment on virtual PSMs
-
-In the virtual surgical scene, the relative position of the surgical tool and the anatomical structures will be used to compute the haptic feedback force
-
-The force computed in the Unity environment is then, frame by frame, applied to the MTMs that the operator is holding as an **haptic force feedback**: transformations and changes in RFs are required. As a consequence, the user at the teleoperation console will feel an impediment or a guidance when performing the surgical tasks, allowing him/her to get optimally re-directed towards the desired pre-planned trajectory/workspace.
-
-The image below is a very synthetic block diagram of the negative feedback for the haptic force
-
-![diagram](Notes/readme/diagram.png)
-<!-- ![diagram](Notes/readme/assistance_gif.gif) -->
-
-
-# The Surgical Tasks
-8 Tasks are implemented by default on the simulator: 4 are surgical training tasks, while the others try to emulate a real surgical scenario.
-
-This panel shows a preview of them.
-
-![tasks](Notes/readme/taskscollage.gif)
-
-These have been built with the purpose of requiring the trainee to sollecitate 4 main surgical abilities, in specifics:
-* **Wrist dexterity:** The ability of achieving a wide range of complex orientations of the wrist
-* **Steady hand:** The adherence and stabilization around trajectories/paths
-* **Visual abstraction:** The capability of operating in areas where the surgical tool is not completely visible
-* **Hand-to-hand cooperation:** The capacity of resolving tasks with both manipulators and the prowess is handing objects from one manipulator to another
-
-# Future Work
-*STEVE* is an ongoing project, constantly enriched by optimizations and by new features. Possible work topics include:
-
-#### Generic Improvements
-* **New tasks:** the simulator can be easily extended with new tasks, by adding new scenes and new training scenarios
-* **Improved GUI:** *STEVE* does not yet feature an appealing GUI, which will improve the navigation and the user experience
-* **Task Adaptivity:** Task difficulty should change according to the trainee's performace. The better the execution the harder should the task be, requiring more articulate wrist movements, better camera control, *etc*
-* **Progess Monitoring:** Provide a quantitative measure of the trainee's performance and save it in a database, so that the surgeon's progress can be monitored on a milti-day basis
-
-#### Control Strategies
-* **Camera Control:** the camera is currently fixed in an optimal position for each training task. However, as a real teleoperated system allows to move the camera through the pedalboard, it would be interesting to implement this feature in the simulator as well
-* **Haptic Feedback:** Collisions detected by the simulated environment may be used to provide haptic feedback to the practitioner. This would allow to provide a more realistic experience, as the surgeon would feel the mechanical resistance of the virtual objects. The effect of the haptic feedback on the surgical performance should be evaluated with an experimental study
-* ****
-
-#### Artificial Intelligence
-* **Task Automatization:** Some surgical tasks (suturing, knotting, *etc*) can be automatized and executed optimally without the surgeon teleoperating the robot. A Reinforcement Learning algorithm could be used to train a policy that would allow the robot to autonomously perform such tasks
-* **Adaptive Training:** With machine leaning, the task difficulty and the target skills could be determined from the trainee's performance on a data-driven basis.
+## Licence
+GPL-3.0, as the original STEVE (see [LICENSE](LICENSE)). The modifications in `Assets/SteveVR`, `Assets/SteveLink`
+and `Assets/SteveRokoko` are released under the same licence. Before publishing, check that the research-paper
+PDFs in `Papers/` may be redistributed (or remove them).
