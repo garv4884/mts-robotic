@@ -870,6 +870,16 @@ namespace SteveRokoko
             }
         }
 
+        /// <summary>Re-anchors one hand (its input source changed: the new positions do not line up with the old).</summary>
+        public void Reanchor(Hand hand, string why)
+        {
+            var h = hands[(int)hand];
+            h.Disengage(why);
+            h.hasLastRaw = false;
+            h.posFilter.Reset();
+            h.rotFilter.Reset();
+        }
+
         public void SetMode(Mode m)
         {
             mode = m;
@@ -935,19 +945,38 @@ namespace SteveRokoko
             foreach (var (arm, side) in items)
             {
                 if (!arm.Owned) continue;
-                float vx = Mathf.Clamp(cx + (side == Hand.Right ? homeSpread : -homeSpread), 0.15f, 0.85f);
-                Ray ray = viewCamera.ViewportPointToRay(new Vector3(vx, cy, 0f));
-                float depth = SurfaceDistance(ray, out float d) ? d : fallbackDepth;
-                Vector3 target = ray.GetPoint(Mathf.Clamp(depth - homeStandoff, 0.05f, 0.22f));
-
                 var job = new HomingJob { arm = arm };
                 Array.Copy(arm.q, job.from, PsmArm.Dof);
                 Array.Copy(arm.q, saved, PsmArm.Dof);
-                arm.q[3] = arm.q[4] = arm.q[5] = 0f;                       // neutral wrist
-                arm.SolveIK(target, arm.Tip.rotation, homingIk, PositioningJoints);
-                if (arm.LastPositionError > 0.002f) arm.SolveIK(target, arm.Tip.rotation, homingIk);
-                if (arm.LastPositionError > 0.005f) unreachable.Add($"{arm.Name.ToUpperInvariant()} ({arm.LastPositionError * 1000f:F0} mm short)");
-                Array.Copy(arm.q, job.to, PsmArm.Dof);
+                Quaternion startRot = arm.Tip.rotation;
+
+                // Spots over the task, from the hand's side toward the centre of the view. The arm goes to the first it
+                // reaches with yaw / pitch / insertion alone (neutral wrist) and some room left at its joint limits, so
+                // the trainee can move it every way from there (in Nephrectomy PSM2 reaches the right of the view only
+                // at its pitch limit). Never a bent wrist: that start made the arm lurch when the hand took over.
+                float bestScore = float.PositiveInfinity, bestError = 0f;
+                var best = new float[PsmArm.Dof];
+                foreach (float f in HomeSpreadSteps)
+                {
+                    float vx = Mathf.Clamp(cx + (side == Hand.Right ? 1f : -1f) * homeSpread * f, 0.15f, 0.85f);
+                    Ray ray = viewCamera.ViewportPointToRay(new Vector3(vx, cy, 0f));
+                    float depth = SurfaceDistance(ray, out float d) ? d : fallbackDepth;
+                    Vector3 target = ray.GetPoint(Mathf.Clamp(depth - homeStandoff, 0.05f, 0.22f));
+                    Array.Copy(saved, arm.q, PsmArm.Dof);
+                    arm.q[3] = arm.q[4] = arm.q[5] = 0f;                   // neutral wrist
+                    // Scenes start with the instrument fully retracted (wrist at the port, shaft direction undefined):
+                    // from there the solve can run to the wrong side. Start it with the instrument part-way in.
+                    if (arm.q[2] < 0.05f) arm.q[2] = 0.05f;
+                    arm.ApplyAll(arm.q);
+                    arm.SolveIK(target, startRot, homingIk, PositioningJoints);
+                    float error = arm.LastPositionError;
+                    float score = error * 1000f + LimitCrowding(arm) * 4f + (1f - f) * 0.5f; // mm, then room, then spread
+                    if (score < bestScore) { bestScore = score; bestError = error; Array.Copy(arm.q, best, PsmArm.Dof); }
+                    if (error < 0.002f && LimitCrowding(arm) == 0f) break;  // reached with room to spare
+                }
+
+                if (bestError > 0.005f) unreachable.Add($"{arm.Name.ToUpperInvariant()} ({bestError * 1000f:F0} mm short)");
+                Array.Copy(best, job.to, PsmArm.Dof);
                 Array.Copy(saved, arm.q, PsmArm.Dof);
                 arm.ApplyAll(arm.q);
                 arm.SetJaw(PsmArm.JawOpen);
@@ -961,6 +990,23 @@ namespace SteveRokoko
             Flash(unreachable.Count == 0
                 ? "Homing " + items.Count + " arm(s) to the task"
                 : "Homing: " + string.Join(", ", unreachable) + " cannot reach the camera view - check its setup joints");
+        }
+
+        static readonly float[] HomeSpreadSteps = { 1f, 0.5f, 0f, -0.5f };
+
+        /// <summary>0 when yaw and pitch are at least 0.15 rad from their limits; grows to 1 per joint at the limit.</summary>
+        static float LimitCrowding(PsmArm arm)
+        {
+            const float margin = 0.15f;
+            float c = 0f;
+            for (int i = 0; i < 2; i++)
+            {
+                var j = arm.joints[i];
+                float room = Mathf.Min(arm.q[i] - j.min, j.max - arm.q[i]);
+                c += Mathf.Clamp01((margin - room) / margin);
+            }
+
+            return c;
         }
 
         void StepHoming(float dt)

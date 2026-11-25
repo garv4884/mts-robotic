@@ -21,6 +21,7 @@ using UnityEngine.XR.Hands;
 namespace SteveVR
 {
     public enum HandSource { None, Controller, HandTracking, Glove }
+    public enum PositionSource { None, Controller, HandTracking }
 
     /// <summary>One hand this frame, in tracking space.</summary>
     public struct HandState
@@ -29,6 +30,8 @@ namespace SteveVR
         public bool tracked;
         /// <summary>The grip / wrist position is in headset tracking space (false for a glove without Quest hand tracking).</summary>
         public bool positionValid;
+        /// <summary>Where the position comes from: a change re-anchors that hand (the two do not line up).</summary>
+        public PositionSource positionSource;
         public Pose grip;          // controller grip pose / wrist pose
         public Pose aim;           // ray origin and direction (forward)
         public bool aimValid;
@@ -246,6 +249,7 @@ namespace SteveVR
                 h.source = HandSource.Controller;
                 h.tracked = true;
                 h.positionValid = true;
+                h.positionSource = PositionSource.Controller;
                 h.grip = new Pose(p, r);
                 h.grasp = trigger;
                 h.clutch = grip;
@@ -291,9 +295,27 @@ namespace SteveVR
                 palmNormal = palm.rotation * Vector3.down; // XR Hands palm joint: up = back of the hand
             }
 
+            if (!haveXR && haveGlove)
+            {
+                // The headset's cameras do not see this gloved hand (gloves are hard to track): a Quest controller held
+                // in it, or strapped to the wrist / back of the hand, gives the position instead. Rotation and fingers
+                // still come from the glove.
+                var c = new HandState();
+                if (ReadController(left, ref c, out _, out _, out _))
+                {
+                    h.positionValid = true;
+                    h.positionSource = PositionSource.Controller;
+                    h.grip = c.grip;
+                    h.pokeTip = c.pokeTip;
+                    h.aim = c.aim;
+                    h.aimValid = true;
+                }
+            }
+
             if (haveXR)
             {
                 h.positionValid = true;
+                h.positionSource = PositionSource.HandTracking;
                 h.grip = wrist;
                 h.pokeTip = indexTip;
                 // Hand ray like the Quest system: from an estimated shoulder through the palm.

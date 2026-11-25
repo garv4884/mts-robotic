@@ -47,7 +47,7 @@ namespace SteveVR
         float errorUntil;
         SteveSessionMetrics completedShown;
         RectTransform menuRect, legend;
-        Text status, stripLeft, stripRight, stripFlash;
+        Text status, gloveLink, stripLeft, stripRight, stripFlash;
         Font font;
         Material onTop;
         bool showLegend;
@@ -112,7 +112,7 @@ namespace SteveVR
             menu.renderMode = RenderMode.WorldSpace;
             menu.sortingOrder = 100;
             menuRect = (RectTransform)go.transform;
-            menuRect.sizeDelta = new Vector2(440f, 700f);
+            menuRect.sizeDelta = new Vector2(440f, 720f);
             go.transform.localScale = Vector3.one * PxToM;
             go.AddComponent<CanvasScaler>().dynamicPixelsPerUnit = 4f;
 
@@ -124,6 +124,10 @@ namespace SteveVR
             status.alignment = TextAnchor.UpperLeft;
             status.horizontalOverflow = HorizontalWrapMode.Wrap;
             Place(status.rectTransform, 0f, 230f, 400f, 72f);
+            // Gloves: where Rokoko Studio must stream to, and what arrives (under the last button).
+            gloveLink = NewText("GloveLink", go.transform, "", 15, FontStyle.Normal);
+            gloveLink.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Place(gloveLink.rectTransform, 0f, -339f, 420f, 38f);
 
             var green = new Color(0.16f, 0.5f, 0.3f);
             var blue = new Color(0.15f, 0.33f, 0.55f);
@@ -530,6 +534,15 @@ namespace SteveVR
 
             s += "\n<color=#9AD0FF>Goal:</color> " + TaskGoal(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             status.text = s;
+            bool gloves = SteveInputMode.Current == InputMode.Gloves;
+            gloveLink.gameObject.SetActive(gloves);
+            if (gloves)
+            {
+                var rx = Teleop()?.receiver;
+                bool ok = rx != null && rx.HasStream && (rx.Get(SteveRokoko.Hand.Left).valid || rx.Get(SteveRokoko.Hand.Right).valid);
+                gloveLink.text = SteveVRHands.GloveLinkText(rx);
+                gloveLink.color = ok ? new Color(0.56f, 0.89f, 0.63f) : new Color(1f, 0.69f, 0.44f);
+            }
         }
 
         void UpdateStrip(SteveVRRig rig)

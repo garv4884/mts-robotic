@@ -124,8 +124,13 @@ namespace SteveVR
                 if (noPosition && Time.unscaledTime > noPositionHintAt)
                 {
                     noPositionHintAt = Time.unscaledTime + 6f;
-                    Say("The headset cannot see your " + (i == 0 ? "left" : "right") + " hand: keep it in view (or use the Coil Pro)", 3f);
+                    Say("The headset cannot see your " + (i == 0 ? "left" : "right") + " glove: keep it in view, hold or strap a controller to it, or use the Coil Pro", 3.5f);
                 }
+
+                // Hand tracking <-> a controller in the gloved hand: the two positions do not line up, re-anchor.
+                if (hs.positionValid && hs.positionSource != lastPositionSource[i] && lastPositionSource[i] != PositionSource.None)
+                    teleop.Reanchor(h, "position source changed - re-anchoring");
+                if (hs.positionValid) lastPositionSource[i] = hs.positionSource;
 
                 rt.externalHold = !hs.tracked || hs.commandPose || uiHover[i] || noPosition;
                 if (!hs.tracked) continue;
@@ -134,8 +139,41 @@ namespace SteveVR
             }
 
             teleop.externalClutch = clutch && !Paused;
+            GloveLinkHint();
             CameraControl(input, rig, toOperator);
             Haptics(clutch);
+        }
+
+        readonly PositionSource[] lastPositionSource = new PositionSource[2];
+        float gloveHintAt;
+
+        /// <summary>Gloves chosen but no Rokoko stream: say where Rokoko Studio must stream to (every 10 s).</summary>
+        void GloveLinkHint()
+        {
+            if (SteveInputMode.Current != InputMode.Gloves || Paused || Time.unscaledTime < gloveHintAt) return;
+            var rx = teleop.receiver;
+            if (rx == null || (rx.HasStream && (rx.Get(SteveRokoko.Hand.Left).valid || rx.Get(SteveRokoko.Hand.Right).valid))) return;
+            gloveHintAt = Time.unscaledTime + 10f;
+            Say(GloveLinkText(rx), 4f);
+        }
+
+        /// <summary>One line on the glove link: where to stream, and what arrives.</summary>
+        public static string GloveLinkText(RokokoLiveReceiver rx)
+        {
+            if (rx == null) return "Gloves: no receiver in this scene";
+            string ip = RokokoLiveReceiver.LocalAddress;
+            string target = (string.IsNullOrEmpty(ip) ? "this headset's IP" : ip) + " port " + rx.port;
+            if (rx.HasStream)
+            {
+                var l = rx.Get(SteveRokoko.Hand.Left);
+                var r = rx.Get(SteveRokoko.Hand.Right);
+                string handsSeen = l.valid && r.valid ? "both gloves" : l.valid ? "left glove only" : r.valid ? "right glove only" : "no gloves on the actor";
+                return $"Gloves: '{rx.CurrentActor}' from {rx.LastSender}, {rx.StreamFps:F0} fps, {handsSeen}";
+            }
+
+            if (!rx.Listening) return "Gloves: " + rx.Status;
+            if (rx.FramesReceived > 0) return $"Gloves: stream lost. Rokoko Studio must stream to {target}";
+            return $"Gloves: no stream. In Rokoko Studio, live-stream to {target}";
         }
 
         bool cameraWasHeld;
@@ -177,7 +215,7 @@ namespace SteveVR
         void ApplyCoilHeading(SteveVRRig rig)
         {
             var req = OramaVR.SteveLink.SteveSession.Instance != null ? OramaVR.SteveLink.SteveSession.Instance.Request : null;
-            if (rig == null || req == null || float.IsNaN(req.coilYaw) || SteveInputMode.Current != InputMode.Gloves) return;
+            if (rig == null || req == null || float.IsNaN(req.coilYaw) || req.input != "coilpro" || SteveInputMode.Current != InputMode.Gloves) return;
             // Each task scene has its own teleop, which loads its saved heading in Start: keep applying ours for the
             // first second of a new teleop, then only when the operator frame turns (so the panel's "Open hand +
             // direction" calibration can still override it afterwards).

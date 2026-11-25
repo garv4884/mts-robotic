@@ -31,6 +31,30 @@ Rokoko Studio ──UDP 14043──► RokokoLiveReceiver ──► SteveRokokoT
 3. Do **not** also put a Rokoko `StudioManager` in the scene: only one listener can own the port.
 4. With several actors in Studio, set `Actor Name` on the receiver; otherwise the first actor with gloves is used.
 
+### Streaming to the Quest (VR build)
+
+1. Put the PC running Rokoko Studio and the Quest on the **same Wi-Fi network**, ideally a dedicated 5 GHz router or
+   the PC's own hotspot. Campus and office networks often block traffic between devices (client isolation): then
+   nothing arrives at all.
+2. In STEVE choose **Input: Gloves** in the console menu. The line at the bottom of the menu shows the headset's IP
+   address and the port (for example `192.168.1.42 port 14043`). The same hint shows under the screen while
+   nothing arrives.
+3. In Rokoko Studio, add a Unity (or custom, JSON v3) live-stream target with **that IP address** and port **14043**.
+   Turn LZ4 on (smaller packets survive Wi-Fi better) and set the highest stream rate Studio offers.
+4. The menu line turns green: `Gloves: 'actor' from <PC address>, NN fps, both gloves`.
+5. Give the Quest a fixed IP address in the router (DHCP reservation). Otherwise the address can change and
+   Studio's target has to be updated.
+
+The receiver holds the Quest's Wi-Fi in low-latency mode while it listens. Otherwise Android's power saving delivers
+the packets in bursts and the hands move jerkily. It adds the WAKE_LOCK and Wi-Fi multicast permissions to the build
+(`Editor/SteveRokokoAndroidManifest.cs`; no prompt on the headset). It reopens the socket after the headset sleeps or
+the network drops. While STEVE is in the background it frees the port, so OramaVR's own receiver can bind it.
+
+**Position without the Coil Pro.** The gloves give rotation and fingers only. The wrist position then comes from the
+headset's hand tracking, which often loses gloved hands. A Quest controller held in the gloved hand, or strapped to
+the wrist or the back of the hand, gives the position instead; the hand re-anchors when the position source
+changes. Without either, that arm holds still and a message says why.
+
 ## Modes (F2 cycles)
 
 | Mode | Position | Rotation + jaw | Use |

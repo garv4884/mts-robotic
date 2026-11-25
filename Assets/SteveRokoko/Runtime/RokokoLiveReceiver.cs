@@ -5,6 +5,11 @@
 // teleoperation we want the raw tracked wrist pose (Coil Pro gives it absolutely, drift-free) and the
 // finger geometry, not an avatar with T-pose offsets. Only one process may bind the port, so do not
 // also run a StudioManager in the same scene.
+//
+// On the Quest: Rokoko Studio (on a PC on the same Wi-Fi) streams to the headset's IP address and this port
+// (LocalAddress gives it). The headset's Wi-Fi is held in low-latency mode while listening (Android Wi-Fi power saving
+// otherwise delivers the packets in bursts: jerky hands), and the socket is reopened after the headset sleeps or the
+// network changes.
 
 using System;
 using System.Diagnostics;
@@ -35,7 +40,7 @@ namespace SteveRokoko
         public Vector3 palmNormal;
     }
 
-    [DefaultExecutionOrder(-200)]
+    [DefaultExecutionOrder(-250)] // before everything that reads the hands (SteveVRInput -200, teleop -50)
     [DisallowMultipleComponent]
     public sealed class RokokoLiveReceiver : MonoBehaviour
     {
@@ -61,6 +66,32 @@ namespace SteveRokoko
         public string CurrentActor { get; private set; } = "";
         public string Status { get; private set; } = "not started";
         public int FramesReceived => framesReceived;
+        public int ParseErrors => parseErrors;
+        /// <summary>IP address the last packet came from (the PC running Rokoko Studio), or "".</summary>
+        public string LastSender => lastSender ?? "";
+        /// <summary>Android Wi-Fi lock state (Quest), for the status line.</summary>
+        public static string NetworkState => AndroidNetwork.State;
+        /// <summary>This device's IPv4 address on the local network (what Rokoko Studio must stream to), or "".</summary>
+        public static string LocalAddress
+        {
+            get
+            {
+                if (Time.realtimeSinceStartup >= localAddressAt)
+                {
+                    localAddress = FindLocalAddress();
+                    localAddressAt = Time.realtimeSinceStartup + 5f;
+                }
+
+                return localAddress;
+            }
+        }
+
+        static string localAddress = "";
+        static float localAddressAt = -1f;
+        volatile string lastSender;
+        volatile bool socketFailed;
+        float retryAt;
+        bool bindErrorLogged;
 
         /// <summary>A hand for this frame: smoothed to the frame rate (see smoothToFrameRate), else the latest frame.</summary>
         public GloveHand Get(Hand h) => smoothToFrameRate ? (h == Hand.Left ? shownLeft : shownRight) : (h == Hand.Left ? Left : Right);
@@ -84,9 +115,20 @@ namespace SteveRokoko
         void OnEnable() => StartListening();
         void OnDisable() => StopListening();
 
+        // In the background (Quest menu, OramaVR in front) the port and the Wi-Fi lock are freed, so OramaVR's own Rokoko
+        // receiver can bind it; on return the socket is opened anew (the Wi-Fi may have reconnected meanwhile).
+        void OnApplicationPause(bool paused)
+        {
+            if (!isActiveAndEnabled) return;
+            StopListening();
+            if (!paused) StartListening();
+            else Status = "paused (port freed)";
+        }
+
         public void StartListening()
         {
             if (Listening) return;
+            socketFailed = false;
             try
             {
                 client = new UdpClient();
@@ -98,11 +140,15 @@ namespace SteveRokoko
             catch (Exception ex)
             {
                 Status = $"cannot bind UDP {port}: {ex.Message}";
-                Debug.LogError($"[SteveRokoko] {Status}. Is Rokoko StudioManager or another app already using the port?");
+                if (!bindErrorLogged) Debug.LogError($"[SteveRokoko] {Status}. Is Rokoko StudioManager or another app already using the port?");
+                bindErrorLogged = true;
                 client?.Close();
                 client = null;
+                retryAt = Time.unscaledTime + 2f; // Update tries again
                 return;
             }
+            bindErrorLogged = false;
+            AndroidNetwork.Acquire();
             running = true;
             thread = new Thread(ReceiveLoop) { IsBackground = true, Name = "SteveRokoko UDP" };
             thread.Start();
@@ -111,6 +157,7 @@ namespace SteveRokoko
 
         public void StopListening()
         {
+            if (running) AndroidNetwork.Release();
             running = false;
             try { client?.Close(); } catch { }
             try { if (thread != null && thread.IsAlive) thread.Join(600); } catch { }
@@ -124,14 +171,33 @@ namespace SteveRokoko
         void ReceiveLoop()
         {
             var any = new IPEndPoint(IPAddress.Any, 0);
+            int failures = 0;
+            string sender = null;
             while (running)
             {
                 byte[] data;
-                try { data = client.Receive(ref any); }
-                catch (SocketException) { continue; }          // timeout: loop to re-check `running`
+                try
+                {
+                    data = client.Receive(ref any);
+                    failures = 0;
+                }
+                catch (SocketException ex) when (ex.SocketErrorCode == SocketError.TimedOut || ex.SocketErrorCode == SocketError.WouldBlock)
+                {
+                    continue; // timeout: loop to re-check `running`
+                }
                 catch (ObjectDisposedException) { break; }
-                catch (Exception) { if (!running) break; continue; }
+                catch (Exception)
+                {
+                    if (!running) break;
+                    // A dead socket (network gone, Wi-Fi reconnected) fails at once, every time: Update reopens it.
+                    if (++failures > 20) { socketFailed = true; break; }
+                    Thread.Sleep(50);
+                    continue;
+                }
+
                 if (data == null || data.Length == 0) continue;
+                string from = any.Address.ToString();
+                if (from != sender) { sender = from; lastSender = from; }
 
                 try
                 {
@@ -150,6 +216,20 @@ namespace SteveRokoko
 
         void Update()
         {
+            // Reopen a socket that died, or retry one that could not be bound, every 2 s.
+            if (socketFailed && thread != null && !thread.IsAlive)
+            {
+                StopListening();
+                Status = "network lost - reopening";
+                retryAt = Time.unscaledTime + 1f;
+            }
+
+            if (client == null && retryAt > 0f && Time.unscaledTime >= retryAt)
+            {
+                retryAt = 0f;
+                StartListening();
+            }
+
             LiveFrame_v4 frame;
             long ticks;
             lock (gate) { frame = pending; pending = null; ticks = pendingTicks; }
@@ -177,7 +257,13 @@ namespace SteveRokoko
                     fromRight = shownRight;
                     blendStart = Time.unscaledTime;
                 }
-                else Status = "stream has no actor";
+                else
+                {
+                    // No actor (or not the named one): no hands, rather than the last ones frozen.
+                    Left = Right = default;
+                    shownLeft = shownRight = fromLeft = fromRight = default;
+                    Status = string.IsNullOrEmpty(actorName) ? "stream has no actor" : $"no actor named '{actorName}' in the stream";
+                }
             }
 
             float a = Mathf.Clamp01((Time.unscaledTime - blendStart) / Mathf.Clamp(StreamPeriod, 0.008f, 0.05f));
@@ -288,6 +374,80 @@ namespace SteveRokoko
             n++;
             float bend = Vector3.Angle(a, b) + Vector3.Angle(b, c) + Vector3.Angle(c, d);
             return Mathf.Clamp01(bend / 240f);
+        }
+
+        /// <summary>The IPv4 address this device uses on the local network (no packet is sent).</summary>
+        static string FindLocalAddress()
+        {
+            try
+            {
+                using (var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp))
+                {
+                    s.Connect("10.255.255.255", 9); // any non-local address: only picks the outgoing interface
+                    return ((IPEndPoint)s.LocalEndPoint).Address.ToString();
+                }
+            }
+            catch (Exception) { return ""; }
+        }
+
+        /// <summary>
+        /// Android (Quest): a low-latency Wi-Fi lock while the stream is received, so Wi-Fi power saving does not batch
+        /// the packets, and a multicast lock so a stream sent to the network's broadcast address arrives too. Needs
+        /// WAKE_LOCK and CHANGE_WIFI_MULTICAST_STATE (SteveRokokoAndroidManifest adds them to the build).
+        /// </summary>
+        static class AndroidNetwork
+        {
+            static int users;
+            public static string State { get; private set; } = "";
+#if UNITY_ANDROID && !UNITY_EDITOR
+            static AndroidJavaObject wifiLock, multicastLock;
+#endif
+
+            public static void Acquire()
+            {
+                if (users++ > 0) return;
+#if UNITY_ANDROID && !UNITY_EDITOR
+                try
+                {
+                    if (wifiLock == null)
+                    {
+                        using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                        using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                        using (var context = activity.Call<AndroidJavaObject>("getApplicationContext"))
+                        using (var wifi = context.Call<AndroidJavaObject>("getSystemService", "wifi"))
+                        {
+                            wifiLock = wifi.Call<AndroidJavaObject>("createWifiLock", 4, "STEVE Rokoko stream"); // WIFI_MODE_FULL_LOW_LATENCY
+                            wifiLock.Call("setReferenceCounted", false);
+                            multicastLock = wifi.Call<AndroidJavaObject>("createMulticastLock", "STEVE Rokoko stream");
+                            multicastLock.Call("setReferenceCounted", false);
+                        }
+                    }
+
+                    wifiLock.Call("acquire");
+                    multicastLock.Call("acquire");
+                    State = "Wi-Fi low-latency";
+                }
+                catch (Exception ex)
+                {
+                    State = "no Wi-Fi lock (" + ex.Message + ")";
+                    Debug.LogWarning("[SteveRokoko] " + State);
+                }
+#endif
+            }
+
+            public static void Release()
+            {
+                if (users == 0 || --users > 0) return;
+#if UNITY_ANDROID && !UNITY_EDITOR
+                try
+                {
+                    wifiLock?.Call("release");
+                    multicastLock?.Call("release");
+                }
+                catch (Exception) { }
+#endif
+                State = "";
+            }
         }
 
         static Quaternion Normalize(Quaternion q)

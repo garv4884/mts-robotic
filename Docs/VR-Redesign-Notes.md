@@ -605,3 +605,74 @@ and the hand's anchors slide with it. `ForceRelease` makes a held object slip ou
 
 How the stops and slips feel; whether the default of guidance on suits the course; tuning the thresholds (ring forced
 4 mm, slip 12 mm, needle tear 4 mm of refused motion).
+
+## Revision 10: review of every input path; Rokoko Studio to the Quest over Wi-Fi (2026-11-26)
+
+### Rokoko Studio → Quest (UDP)
+
+* **Wi-Fi power saving.** Android Wi-Fi power saving batches incoming packets, so a 60 fps stream arrives in bursts
+  and the hands move jerkily.
+  * `RokokoLiveReceiver` now holds a `WIFI_MODE_FULL_LOW_LATENCY` Wi-Fi lock, plus a multicast lock, while it listens.
+  * `Editor/SteveRokokoAndroidManifest.cs` adds the `WAKE_LOCK`, `CHANGE_WIFI_MULTICAST_STATE`, `ACCESS_WIFI_STATE` and
+    `INTERNET` permissions to the Gradle manifest. These are install-time permissions: no prompt.
+* **Dead socket.**
+  * Before: after the headset slept or the Wi-Fi reconnected, the receive loop spun on errors forever.
+  * Now it reopens the socket: on resume, after repeated errors, and every 2 s when the port could not be bound.
+* **Port hand-off.** While STEVE is in the background it frees the port, so OramaVR's receiver can bind it. OramaVR
+  already releases it before launching STEVE, and STEVE kills its process on return.
+* **Stale actor.** When the named actor left the stream, the last hand poses stayed "valid" and froze. Now there are no
+  hands, and the status says why.
+* **The receiver runs first** (execution order −250): every reader sees this frame's data.
+* **Where to stream.**
+  * The console menu shows a glove line: the headset's IP and port, the sender, the fps and which gloves arrive (green
+    when they do).
+  * With Gloves chosen and nothing arriving, the same hint appears under the screen every 10 s.
+* Verified in Play mode with the emulator over real UDP (LZ4, the native lz4 plugin; Android arm64 plugin enabled):
+  * GlovesOnly: glove seen at 50 fps; the arm held with "keep it in view / hold or strap a controller".
+  * CoilPro: the arm follows; 120 frames at about 94 fps with no frame without motion (stream interpolated).
+  * Pause frees the port (another socket could bind it); resume receives again (147 frames in 2 s).
+  * A simulated dead socket reopens by itself.
+
+### Gloves without the Coil Pro: position source
+
+* Quest hand tracking often loses a gloved hand, and then the arm had no position at all. A Quest controller held in
+  the gloved hand (or strapped to the wrist) now gives the position; rotation and fingers stay the glove's.
+* Hand tracking and the controller do not line up, so a change of position source re-anchors that hand
+  (`SteveRokokoTeleop.Reanchor(Hand, …)`): no jump.
+
+### Homing (all scenes; it made Nephrectomy's PSM2 lurch)
+
+* Scenes start with the instrument fully retracted, wrist at the port, where the shaft direction is undefined.
+* For PSM2 in Nephrectomy the positioning solve ran to the wrong side (yaw −1.61 and pitch −0.94, both limits), and
+  the fallback solve bent the wrist (−1.18 / 1.37 / 0.44).
+* When the hand took over, the arm swung about 1 rad in a quarter second. A sideways move then went 22° off its
+  direction.
+* Now:
+  * the solve starts part-way in;
+  * homing tries spots from the hand's side toward the view centre and takes the first one reached with a neutral
+    wrist and at least 0.15 rad from the yaw and pitch limits;
+  * a bent-wrist pose is never used.
+* Result: PSM2 homes to (0.37, 0.74, 0.115, 0, 0, 0). The other scenes' homing is unchanged.
+* Six-scene sweep (Controllers):
+  * 20.0 mm for 20.0 mm with a 0° direction error (Suturing 13.3 / 13.3 at its fine scale);
+  * pause holds exactly;
+  * 0 console warnings.
+* Nephrectomy right tool: 19.4 / 20 mm, 6°. Moving right needs PSM2's pitch past its limit (0.94 rad, the scene's
+  setup joints, as upstream). The wrist makes up the position to 0.28 mm.
+
+### Reviewed, no change needed
+
+* Gestures with each source:
+  * pinch = jaw (gloves: calibrated thumb-index or fist);
+  * thumb-middle = clutch;
+  * palm-up = pause, V = view, both fists = camera, each held 0.6 s.
+  * A fist or sign holds its own instrument, and the jaw waits for grip matching afterwards.
+* One-arm scenes (Training3, Thymectomy, LiverResection: PSM2 is off, as in STEVE): the right hand drives PSM1; "Swap
+  arms" gives it to the left hand.
+* OramaVR side: `RokokoPortRelease` releases and reclaims the port around the launch.
+
+### Needs the headset
+
+* The glove stream on the real network.
+* Hand tracking on gloved hands.
+* A controller strapped to a glove.
