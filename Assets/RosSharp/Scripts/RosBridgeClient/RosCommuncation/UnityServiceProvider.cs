@@ -1,4 +1,4 @@
-﻿/*
+/*
 © Dyno Robotics, 2018
 Author: Samuel Lindgren (samuel@dynorobotics.se)
 
@@ -24,7 +24,8 @@ namespace RosSharp.RosBridgeClient
 
         protected virtual void Start()
         {
-            GetComponent<RosConnector>().RosSocket.AdvertiseService<Tin, Tout>(ServiceName, ServiceCallHandler);
+            var socket = GetComponent<RosConnector>().RosSocket; // null when not connecting (STEVE-VR on Quest)
+            if (socket != null) socket.AdvertiseService<Tin, Tout>(ServiceName, ServiceCallHandler);
         }
 
         protected abstract bool ServiceCallHandler(Tin request, out Tout response);

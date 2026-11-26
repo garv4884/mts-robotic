@@ -31,6 +31,8 @@ namespace RosSharp.RosBridgeClient
         public Protocol protocol;
         public string RosBridgeServerUrl = "ws://192.168.1.1:9090";
         public bool debug = false;
+        /// <summary>STEVE-VR: connect to the ROS bridge on the Quest too (off: standalone).</summary>
+        public static bool ConnectOnQuest = false;
         public bool connected = false;
         string whoisconnecting;
 
@@ -43,6 +45,11 @@ namespace RosSharp.RosBridgeClient
             if (uri != null)
                 RosBridgeServerUrl = uri.getIP();
             IsConnected = new ManualResetEvent(false);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            // STEVE-VR on Quest is standalone (no ROS bridge on the headset's network). Connecting only produced a
+            // refused-connection exception on a thread-pool thread (logged by IL2CPP as Fatal) and warnings.
+            if (!ConnectOnQuest) { whoisconnecting = gameObject.name; return; }
+#endif
             new Thread(ConnectAndWait).Start();
             whoisconnecting=gameObject.name;
         }

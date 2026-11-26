@@ -14,6 +14,14 @@ public class ImportCorrectMeshNormals : MonoBehaviour
 
     void Awake()
     {
+        // STEVE-VR: these CSVs only feed the debug normals below and are read from the project folder (Windows
+        // path), which does not exist in a player build (FileNotFoundException on the Quest). Skip quietly.
+        if (!Application.isEditor || !System.IO.File.Exists(path + "\\" + gameObject.name + "_points.csv")
+                                   || !System.IO.File.Exists(path + "\\" + gameObject.name + "_normals.csv"))
+        {
+            enabled = false;
+            return;
+        }
 
         string alltext = System.IO.File.ReadAllText(path+"\\"+gameObject.name+"_points.csv");
         string header = alltext.Split("\n"[0])[0];
