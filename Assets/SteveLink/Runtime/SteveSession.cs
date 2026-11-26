@@ -30,6 +30,7 @@ namespace OramaVR.SteveLink
         public float ReturnAt { get; private set; }
 
         float nextPoll;
+        bool resultSent;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Bootstrap()
@@ -54,6 +55,7 @@ namespace OramaVR.SteveLink
             Debug.Log("[SteveLink] session start: " + uri);
             Request = r;
             Returned = false;
+            resultSent = false;
             SteveVR.SteveInputMode.ResetSessionOverride(); // this session's input choice (gloves / controllers) applies
             Metrics = null;
             string path = "Assets/" + r.task + ".unity";
@@ -113,11 +115,29 @@ namespace OramaVR.SteveLink
             // Let the trainee read the debrief (score, what cost points) before the headset switches app.
             yield return new WaitForSecondsRealtime(ReturnDelaySeconds);
             SteveLinkProtocol.Send(result.ToUri(), SteveLinkProtocol.ResultFile);
+            resultSent = true;
 #if UNITY_ANDROID && !UNITY_EDITOR
-            yield return new WaitForSecondsRealtime(1f); // let Android hand the VIEW intent to OramaVR first
+            // Normally OramaVR comes to the front within a second and STEVE is paused: OnApplicationPause exits then.
+            // (Unity stops this coroutine while paused, so the timer below never ran and STEVE stayed alive in the
+            // background; the next launch then waited ~10 s in passthrough for Android to kill it.) The timer only
+            // matters if STEVE is not paused, e.g. OramaVR is not installed.
+            yield return new WaitForSecondsRealtime(1f);
             ExitProcess();
 #endif
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        void OnApplicationPause(bool paused)
+        {
+            // The result is sent and OramaVR has taken the headset: end STEVE now, so the next task starts clean
+            // and fast instead of Android tearing down a frozen STEVE first.
+            if (paused && Returned && resultSent)
+            {
+                Debug.Log("[SteveLink] paused after returning the result: exiting");
+                ExitProcess();
+            }
+        }
+#endif
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         /// <summary>
